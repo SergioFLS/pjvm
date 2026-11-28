@@ -1,6 +1,6 @@
 import struct
 
-import classfile
+from pjvm import classfile
 
 if __name__ == '__main__':
     def main():

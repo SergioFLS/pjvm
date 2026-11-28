@@ -2,7 +2,7 @@ import struct
 from dataclasses import dataclass, field
 from enum import IntEnum, IntFlag
 
-import descriptors
+from pjvm import descriptors
 
 
 @dataclass
