@@ -1,10 +1,10 @@
 public class Hello {
 	public static int add(int a, int b) {
-		if (a > b) {
-			return a;
-		}
+		return getFive() + 1;
+	}
 
-		return b;
+	static int getFive() {
+		return 5;
 	}
 
 	public int something() {

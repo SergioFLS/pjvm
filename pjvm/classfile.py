@@ -69,7 +69,6 @@ class ConstantPoolEntry:
             case _:
                 raise ValueError(f'unhandled tag {tag!r}')
 
-
         return cls(tag, data)
 
 @dataclass
@@ -90,6 +89,21 @@ class ConstantPool:
         if subscript == 0:
             raise KeyError('constant pool index 0 is illegal')
         return self.values[subscript-1]
+    
+    def get_method_reference(self, i: int) -> ConstantMethodReference:
+        cl = self[i]
+        assert cl.tag == ConstantMethodTag.METHOD_REFERENCE and isinstance(cl.data, ConstantMethodReference)
+        return cl.data
+
+    def get_name_and_type(self, i: int) -> ConstantNameAndType:
+        cl = self[i]
+        assert cl.tag == ConstantMethodTag.NAME_AND_TYPE and isinstance(cl.data, ConstantNameAndType)
+        return cl.data
+
+    def get_class_info(self, i: int) -> ConstantClassInfo:
+        cl = self[i]
+        assert cl.tag == ConstantMethodTag.CLASS_TYPE and isinstance(cl.data, ConstantClassInfo)
+        return cl.data
 
 @dataclass
 class AttributeCode:
@@ -207,4 +221,12 @@ class ClassFile:
             attributes.append(AttributeInfo.from_file(f, constant_pool))
 
         return cls(minor, major, constant_pool, AccessFlags(access_flags), this_class_index, super_class_index, methods, attributes)
+
+    def find_method(self, name, descriptor) -> MethodInfo | None:
+        for method in self.methods:
+            assert method.name
+            assert method.descriptor
+            if method.name.value == name and method.descriptor.value == descriptor:
+                return method
+        return None
 
