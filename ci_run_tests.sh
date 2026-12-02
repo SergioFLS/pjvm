@@ -21,7 +21,7 @@ then
 	mv krak2 krak2-original
 	cat > krak2 << EOF
 #!/bin/bash
-exec qemu-x86_64 ./krak2-original \$@
+exec qemu-x86_64 "\$(dirname "\$0")/krak2-original" \$@
 EOF
 	chmod +x krak2
 fi
