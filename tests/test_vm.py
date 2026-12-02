@@ -3,13 +3,17 @@ import unittest
 
 from pjvm import classfile, vm
 
+assembled = []
 
 def load_class_file(s: str):
     folder = 'tests/classfiles'
     path_class = f'{folder}/{s}.class'
     path_krak = f'{folder}/{s}.j'
 
-    subprocess.run(['krak2', 'asm', '--out', path_class, path_krak], check=True)
+    if not s in assembled:
+        subprocess.run(['krak2', 'asm', '--out', path_class, path_krak], check=True)
+        assembled.append(s)
+
     return open(f'{folder}/{s}.class', 'rb')
 
 class TestVM(unittest.TestCase):
