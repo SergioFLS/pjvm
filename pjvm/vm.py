@@ -1,6 +1,6 @@
 import struct
 
-from pjvm import classfile
+from pjvm import classfile, descriptors
 
 
 class VirtualMachine:
@@ -8,13 +8,17 @@ class VirtualMachine:
     def __init__(self, c: classfile.ClassFile):
         self.classfile = c
 
-    def invoke_static(self, name: str, descriptor: str):
+    def invoke_static(self, name: str, descriptor: str, parameters: list[int] = []):
         cl = self.classfile
         method = cl.find_method(name, descriptor)
         assert method
 
         code = method.attributes[0].resolve_code()
         assert code is not None
+
+        parsed_descriptor = descriptors.MethodDescriptor.parse(descriptor)
+        assert len(parsed_descriptor.parameters) == len(parameters)
+
         stack = []
         pc = 0
         bcode = code.code
@@ -32,10 +36,10 @@ class VirtualMachine:
                     stack.append(a)
                 case 0x1A:
                     # iload 0
-                    stack.append(7)
+                    stack.append(parameters[0])
                 case 0x1B:
                     # iload 1
-                    stack.append(3)
+                    stack.append(parameters[1])
                 case 0x60:
                     # iadd
                     a = stack.pop()
@@ -46,6 +50,27 @@ class VirtualMachine:
                     b = stack.pop()
                     a = stack.pop()
                     stack.append(a - b)
+                case 0x99:
+                    # ifeq
+                    branch = struct.unpack('>H', bcode[pc:pc+2])[0]
+                    pc -= 1
+                    a = stack.pop()
+                    if a == 0:
+                        pc += branch
+                        #print(f'branching to {pc}')
+                    else:
+                        pc += 3
+                case 0xA0:
+                    # if_icmpne
+                    branch = struct.unpack('>H', bcode[pc:pc+2])[0]
+                    pc -= 1
+                    b = stack.pop()
+                    a = stack.pop()
+                    if a != b:
+                        pc += branch
+                        #print(f'branching to {pc}')
+                    else:
+                        pc += 3
                 case 0xA4:
                     # if_icmple
                     branch = struct.unpack('>H', bcode[pc:pc+2])[0]
@@ -60,7 +85,7 @@ class VirtualMachine:
                 case 0xAC:
                     # ireturn
                     a = stack.pop()
-                    print(f'ireturn: {a}')
+                    #print(f'ireturn: {a}')
                     return a
                 case 0xB8:
                     # invokestatic
@@ -69,16 +94,19 @@ class VirtualMachine:
                     clazz = cl.constant_pool.get_class_info(method_reference.class_index)
                     name_and_type = cl.constant_pool.get_name_and_type(method_reference.name_and_type_index)
                     pc += 2
-                    print(method_reference)
-                    print(clazz)
-                    print(name_and_type)
+                    #print(method_reference)
+                    #print(clazz)
+                    #print(name_and_type)
 
                     method_name = cl.constant_pool[name_and_type.name_index].data.value
                     method_descriptor = cl.constant_pool[name_and_type.descriptor_index].data.value
-                    print(method_name, method_descriptor)
+                    #print(method_name, method_descriptor)
 
-                    print(cl.find_method(method_name, method_descriptor))
-                    output = self.invoke_static(method_name, method_descriptor)
+                    #print(cl.find_method(method_name, method_descriptor))
+                    input_parameters = []
+                    for _ in descriptors.MethodDescriptor.parse(method_descriptor).parameters:
+                        input_parameters.append(stack.pop())
+                    output = self.invoke_static(method_name, method_descriptor, input_parameters)
 
                     stack.append(output)
 

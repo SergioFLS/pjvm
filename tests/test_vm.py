@@ -22,5 +22,14 @@ class TestVM(unittest.TestCase):
 
         self.assertEqual(result, 5)
 
+    def test_VirtualMachine_invoke_static_fib(self):
+        with load_class_file('Fibonacci') as f:
+            cl = classfile.ClassFile.from_file(f)
+        
+        v = vm.VirtualMachine(cl)
+        result = v.invoke_static('fib', '(I)I', [20])
+
+        self.assertEqual(result, 6765)
+
 if __name__ == '__main__':
     unittest.main()
