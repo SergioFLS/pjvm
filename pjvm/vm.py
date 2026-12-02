@@ -8,13 +8,16 @@ class VirtualMachine:
     def __init__(self, c: classfile.ClassFile):
         self.classfile = c
 
-    def invoke_static(self, name: str, descriptor: str, parameters: list[int] = []):
+    def invoke_static(self, name: str, descriptor: str, parameters: list[int] | None = None):
         cl = self.classfile
         method = cl.find_method(name, descriptor)
         assert method
 
         code = method.attributes[0].resolve_code()
         assert code is not None
+
+        if parameters is None:
+            parameters = []
 
         parsed_descriptor = descriptors.MethodDescriptor.parse(descriptor)
         assert len(parsed_descriptor.parameters) == len(parameters)
@@ -91,7 +94,7 @@ class VirtualMachine:
                     # invokestatic
                     method_reference_index = struct.unpack('>H', bcode[pc:pc+2])[0]
                     method_reference = cl.constant_pool.get_method_reference(method_reference_index)
-                    clazz = cl.constant_pool.get_class_info(method_reference.class_index)
+                    #clazz = cl.constant_pool.get_class_info(method_reference.class_index)
                     name_and_type = cl.constant_pool.get_name_and_type(method_reference.name_and_type_index)
                     pc += 2
                     #print(method_reference)
