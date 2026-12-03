@@ -155,20 +155,20 @@ if __name__ == '__main__':
         with open('Hello.class', 'rb') as f:
             cl = classfile.ClassFile.from_file(f)
 
-        assert cl.methods[1].name is not None
-        assert cl.methods[1].descriptor is not None
-        assert (cl.methods[1].name.value + cl.methods[1].descriptor.value) == 'add(II)I'
-
-        vm = VirtualMachine(cl)
-        vm.invoke_static('add', '(II)I')
-            #print(stack)
-        
         for method in cl.methods:
             assert method.name
             assert method.descriptor
             print(method.name.value)
             print(method.parse_descriptor())
 
+        assert cl.methods[1].name is not None
+        assert cl.methods[1].descriptor is not None
+        assert (cl.methods[1].name.value + cl.methods[1].descriptor.value) == 'add(II)I'
+
+        vm = VirtualMachine(cl)
+        result = vm.invoke_static('add', '(II)I', [10, 5])
+        print(f'result of add call: {result}')
+        
     main()
 
 

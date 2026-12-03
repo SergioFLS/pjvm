@@ -1,6 +1,6 @@
 public class Hello {
 	public static int add(int a, int b) {
-		return getFive() + 1;
+		return a + b;
 	}
 
 	static int getFive() {
