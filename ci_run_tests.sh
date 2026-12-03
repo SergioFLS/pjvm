@@ -11,7 +11,7 @@ rm -rf $TMPDIR/pjvm-ci/*
 mkdir -p $TMPDIR/pjvm-ci
 pushd $TMPDIR/pjvm-ci
 
-gh run -R SergioFLS/Krakatau download 46708239708 -n "artifact-x86_64-unknown-linux-musl"
+gh run -R Storyyeller/Krakatau download 46990476329 -n "artifact-x86_64-unknown-linux-musl"
 tar zxf *.tar.gz
 
 if [ `uname -m` != x86_64 ]
