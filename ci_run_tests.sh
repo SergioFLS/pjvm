@@ -34,6 +34,10 @@ python3 --version
 echo "Running tests on CPython"
 python3 -m unittest discover
 
-pypy3 --version
+if pypy3 --version
+then
 echo "Running tests on PyPy"
 pypy3 -m unittest discover
+else
+	echo "PyPy3 unavailable or non-functional, skipping"
+fi
